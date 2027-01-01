@@ -1,0 +1,25 @@
+name: Release
+
+# Run by hand: Actions, Release, Run workflow. Publishes the signed APK from the release-files branch as a GitHub
+# release, with release/notes.md, if it matches the checksum in release/afd.apk.sha256. Signing happens offline; no key is ever here.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          set -euo pipefail
+          tag=$(cat release/version)
+          git fetch -q --depth 1 origin release-files
+          git show FETCH_HEAD:afd.apk > afd.apk
+          sha256sum --check release/afd.apk.sha256
+          gh release create "v$tag" afd.apk --target "$GITHUB_SHA" --title "afd $tag" --notes-file release/notes.md --latest
