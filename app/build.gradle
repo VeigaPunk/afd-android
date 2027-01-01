@@ -1,0 +1,40 @@
+plugins { id "com.android.application" }
+
+// One ABI per APK. tools/runtime.py and tools/ffmpeg.sh fill src/<abi>/ first.
+def abi = findProperty("abi") ?: "arm64-v8a"
+
+android {
+    namespace "dev.veigapunk.afd"
+    compileSdk 36
+    buildToolsVersion "36.0.0"
+    defaultConfig {
+        applicationId "dev.veigapunk.afd"
+        minSdk 29
+        targetSdk 36
+        versionCode 1
+        versionName "1.0.0"
+        ndk { abiFilters abi }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt")
+            vcsInfo.include false
+        }
+    }
+    sourceSets.main {
+        jniLibs.srcDir "src/$abi/jniLibs"
+        assets.srcDir "src/$abi/assets"
+    }
+    androidResources { noCompress "zip" }
+    // The programs must be files on disk to be started
+    packaging { jniLibs { useLegacyPackaging true; keepDebugSymbols += "**/*.so" } }
+    dependenciesInfo { includeInApk false }
+}
+
+dependencies { testImplementation "junit:junit:4.13.2" }
