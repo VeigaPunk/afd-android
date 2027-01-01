@@ -152,7 +152,9 @@ public final class DownloadService extends Service {
     static List<String> arguments(Job j, File dir) {
         List<String> a = new ArrayList<>(Arrays.asList(
                 "--no-playlist", "--playlist-items", "1:10", "--match-filters", "!is_live", "--no-mtime",
-                "--concurrent-fragments", "4", "--buffer-size", "64K", "--newline", "--progress", "--progress-template", Progress.TEMPLATE,
+                "--concurrent-fragments", "4",
+                "--buffer-size", "32K", "--no-resize-buffer", // left to itself, yt-dlp reads byte by byte on a busy phone
+                "--newline", "--progress", "--progress-delta", "0.3", "--progress-template", Progress.TEMPLATE,
                 "--print", "before_dl:@t\t%(title)s", "--print", "post_process:@m", "--print", "after_move:@f\t%(filepath)s",
                 "--paths", dir.getPath(), "--output", "%(title).120B%(playlist_index& {}|)s.%(ext)s"));
         if (j.quality.equals("audio")) {
@@ -173,9 +175,6 @@ public final class DownloadService extends Service {
         } else if (line.startsWith("@t\t")) {
             tell(j, () -> { if (j.title.isEmpty()) j.title = line.substring(3); jobs.moved(j); });
         } else if (line.startsWith("@p\t")) {
-            long now = SystemClock.uptimeMillis();
-            if (now - j.heardAt < 200) return; // yt-dlp reports far more often than anyone can read
-            j.heardAt = now;
             Progress p = Progress.parse(line);
             tell(j, () -> { j.percent = p.percent(); j.detail = p.detail(); jobs.moved(j); });
         } else if (line.startsWith("@m")) {

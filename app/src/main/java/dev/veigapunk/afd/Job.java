@@ -25,7 +25,6 @@ final class Job {
 
     volatile boolean cancelled;
     volatile Process process;
-    long heardAt; // worker only
 
     Job(int id, String link, String quality) {
         this.id = id;
