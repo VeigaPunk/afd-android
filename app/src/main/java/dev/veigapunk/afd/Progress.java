@@ -5,15 +5,14 @@ import java.util.Locale;
 /** One line of progress: how far, and the same in words. Percent is -1 while the size is unknown. */
 record Progress(int percent, String detail) {
     static final String TEMPLATE = "download:@p\t%(progress.downloaded_bytes)s\t%(progress.total_bytes)s\t"
-            + "%(progress.total_bytes_estimate)s\t%(progress.speed)s\t%(progress.eta)s\t%(info.vcodec)s";
+            + "%(progress.total_bytes_estimate)s\t%(progress.eta)s\t%(info.vcodec)s";
 
     static Progress parse(String line) {
         String[] f = line.split("\t", -1);
-        double done = number(f, 1), total = number(f, 2), speed = number(f, 4), left = number(f, 5);
+        double done = number(f, 1), total = number(f, 2), left = number(f, 4);
         if (total <= 0) total = number(f, 3);
-        StringBuilder s = new StringBuilder(f.length > 6 && f[6].equals("none") ? "Audio: " : "");
+        StringBuilder s = new StringBuilder(f.length > 5 && f[5].equals("none") ? "Audio: " : "");
         s.append(total > 0 ? size(Math.max(done, 0)) + " of " + size(total) : size(Math.max(done, 0)));
-        if (speed >= 1000) s.append(" · ").append(size(speed)).append("/s");
         if (left > 0 && left < 36_000) s.append(" · ").append(time((long) left)).append(" left");
         return new Progress(total > 0 && done >= 0 ? (int) Math.min(100, done * 100 / total) : -1, s.toString());
     }

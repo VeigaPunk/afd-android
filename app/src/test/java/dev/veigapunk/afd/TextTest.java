@@ -14,16 +14,16 @@ public class TextTest {
         assertNull(Links.find("no link here"));
         assertNull(Links.find("file:///data/data/secret"));
         assertNull(Links.find(null));
-        assertEquals("x.com", Links.site("https://www.x.com/a"));
-        assertEquals("youtube.com", Links.site("https://m.youtube.com:443/watch?v=1"));
     }
 
     @Test public void progress() {
-        Progress p = Progress.parse("@p\t5000000\t20000000\tNA\t2500000.5\t6\tavc1");
+        Progress p = Progress.parse("@p\t5000000\t20000000\tNA\t6\tavc1");
         assertEquals(25, p.percent());
-        assertEquals("5.0 MB of 20 MB · 2.5 MB/s · 0:06 left", p.detail());
-        assertEquals(50, Progress.parse("@p\t500\tNA\t1000.0\tNA\tNA\tnone").percent());
-        assertEquals(-1, Progress.parse("@p\t500\tNA\tNA\tNA\tNA\tNA").percent());
+        assertEquals("5.0 MB of 20 MB · 0:06 left", p.detail());
+        p = Progress.parse("@p\t500\tNA\t1000.0\tNA\tnone");
+        assertEquals(50, p.percent());
+        assertEquals("Audio: 1 kB of 1 kB", p.detail());
+        assertEquals(-1, Progress.parse("@p\t500\tNA\tNA\tNA\tNA").percent());
         assertEquals("1:02:03", Progress.time(3723));
     }
 

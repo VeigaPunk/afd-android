@@ -1,6 +1,5 @@
 package dev.veigapunk.afd;
 
-import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -31,12 +30,5 @@ final class Links {
             end--;
         }
         return link.substring(0, end);
-    }
-
-    /** "https://www.x.com/a/b" becomes "x.com". */
-    static String site(String link) {
-        Matcher m = Pattern.compile("^https?://(?:[^/@]*@)?([^/:?#]+)", Pattern.CASE_INSENSITIVE).matcher(link);
-        if (!m.find()) return link;
-        return m.group(1).toLowerCase(Locale.ROOT).replaceFirst("^(www|m|mobile)\\.", "");
     }
 }

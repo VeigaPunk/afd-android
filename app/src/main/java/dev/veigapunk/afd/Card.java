@@ -62,8 +62,7 @@ final class Card {
 
     void update() {
         title.setText(job.heading());
-        String site = Links.site(job.link);
-        detail.setText(job.state == Job.State.DONE ? site + " · " + job.detail : job.detail);
+        detail.setText(job.detail);
         if (job.active()) {
             bar.setIndeterminate(job.percent < 0);
             if (job.percent >= 0) bar.setProgress(job.percent, true);
